@@ -24,7 +24,9 @@ Apply the [example policy](https://github.com/ahmershahdev/calendargate/blob/mai
 ```sh
 kubectl apply -f config/samples/calendargate_v1alpha1_changefreeze.yaml
 kubectl describe changefreeze production-window
-kubectl -n production rollout restart deployment/your-workload --dry-run=server
+kubectl -n production patch deployment/your-workload --type=merge \
+  --patch '{"spec":{"template":{"metadata":{"annotations":{"calendargate.ahmershah.dev/probe":"dry-run"}}}}}' \
+  --dry-run=server
 ```
 
 During a freeze, the dry run for a matching workload returns an admission denial. Run this check against a test workload whose existing metadata has the sample label.
